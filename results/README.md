@@ -1,4 +1,4 @@
-# Результаты проверки сервисов (этап П2)
+# Результаты проверки сервисов и стилизации (этап П2)
 
 ## 1. Проверка метаданных WMS (`GetCapabilities`)
 ![WMS GetCapabilities](01_wms_getcapabilities.png)
@@ -9,6 +9,11 @@
 ![Проверка WMS и WFS в QGIS](02_qgis_wms_wfs_check.jpg)
 
 Подключение опубликованных слоёв в QGIS: растровый слой `buildings` (WMS) и векторные слои `roads`, `bus_stops` (WFS) поверх подложки OpenStreetMap (проекция `EPSG:3857`).
+
+## 3. Пользовательская стилизация слоёв (SLD)
+![Стилизованные слои в GeoServer](03_sld_styled_layers.png)
+
+Результат пользовательской стилизации SLD (WMS `GetMap`): совместное отображение слоёв `buildings`, `roads` и `bus_stops` с классификацией застройки, выделением магистральных улиц и масштабными подписями остановок.
 
 ---
 *Картографическая основа и исходные данные: © OpenStreetMap contributors, лицензия [ODbL](https://www.openstreetmap.org/copyright).*
