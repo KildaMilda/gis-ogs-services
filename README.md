@@ -10,22 +10,22 @@
 
 | Компонент | Технологии | Порт | Назначение |
 | :--- | :--- | :---: | :--- |
-| **ГИС-сервер** | GeoServer (Docker), OGC WMS/WFS, SLD | `8080` | Хранение геоданных, рендеринг стилизованных тайлов (WMS), выдача векторных объектов (WFS GeoJSON) и легенды (`GetLegendGraphic`) |
+| **ГИС-сервер** | GeoServer 2.26.2 (Docker), OGC WMS/WFS, SLD | `8080` | Хранение и публикация слоёв (монтирование `data/raw`), рендеринг стилизованных тайлов (WMS), выдача векторных объектов (WFS GeoJSON) и легенды (`GetLegendGraphic`), преднастроенный CORS |
 | **Веб-клиент** | Nginx (`nginx:alpine`), Leaflet, HTML/CSS/JS | `8081` | Интерактивная карта с переключением слоёв, динамической легендой и всплывающими карточками атрибутов (`WFS`+`WMS GetFeatureInfo`) |
-| **Подготовка данных** | QGIS, OpenStreetMap, GeoPackage (`.gpkg`) | — | Извлечение, очистка и приведение слоёв к единой системе координат `EPSG:4326` |
+| **Подготовка данных** | QGIS, OpenStreetMap, GeoPackage (`.gpkg`) | — | Извлечение, фильтрация, проверка геометрии и приведение слоёв к единой системе координат `EPSG:4326` |
 
 ## Структура репозитория
 
 ```text
 gis-ogs-services/
-├── data/                    # Исходные слои GeoPackage (EPSG:4326)
-│   ├── buildings.gpkg
-│   ├── roads.gpkg
-│   └── bus_stops.gpkg
+├── data/
+│   ├── raw/                 # Каталог для слоёв .gpkg (скачиваются из GitHub Releases)
+│   └── README.md            # Ссылка на архив данных и краткое описание
 ├── deploy/
 │   └── docker-compose.yml   # Стек GeoServer + Nginx
 ├── docs/
-│   └── tz.md                # Техническое задание
+│   ├── report/              # Итоговые материалы (пояснительная записка, презентация)
+│   └── tz.md                # Техническое задание и документация проекта
 ├── results/                 # Скриншоты проверок (WMS, QGIS, SLD, Leaflet)
 │   └── README.md
 ├── styles/                  # Пользовательские стили SLD
@@ -38,7 +38,7 @@ gis-ogs-services/
 
 ## Опубликованные слои (workspace `dashki`)
 
-Базовая СК хранения данных — **EPSG:4326 (WGS 84)**, рендеринг подложки и тайлов — **EPSG:3857 (Web Mercator)**.
+Базовая система координат хранения данных — **EPSG:4326 (WGS 84)**, рендеринг подложки и тайлов на клиенте — **EPSG:3857 (Web Mercator)**.
 
 | Слой | Исходный файл | Геометрия | Протокол на клиенте | Особенности стилизации и интерактива |
 | :--- | :--- | :--- | :--- | :--- |
@@ -51,7 +51,14 @@ gis-ogs-services/
 ### Требования
 * Docker и Docker Compose (Docker Desktop или Docker Engine).
 
-### Запуск стенда
+### 1. Подготовка данных
+
+Бинарные файлы GeoPackage не хранятся в истории Git. Перед первым запуском:
+
+1. Скачайте архив **`dashki_data_v1.0.zip`** из раздела [GitHub Releases](https://github.com/KildaMilda/gis-ogs-services/releases/tag/data-v1.0).
+2. Распакуйте три файла (`buildings.gpkg`, `roads.gpkg`, `bus_stops.gpkg`) в директорию **`data/raw/`**.
+
+### 2. Запуск стенда
 
 Из корневой директории репозитория выполните:
 
@@ -62,15 +69,15 @@ docker compose -f deploy/docker-compose.yml up -d
 После запуска (инициализация GeoServer занимает ~20–30 секунд) откройте в браузере:
 
 * **Веб-клиент (Leaflet):** [http://localhost:8081](http://localhost:8081)
-* **Админ-панель GeoServer:** [http://localhost:8080/geoserver](http://localhost:8080/geoserver) *(учётные данные по умолчанию: `admin` / `geoserver`)*
+* **Админ-панель GeoServer:** [http://localhost:8080/geoserver](http://localhost:8080/geoserver) *(учётные данные по умолчанию: `admin`/`geoserver`)*
 
-### Остановка стенда
+### 3. Остановка стенда
 
 ```bash
 docker compose -f deploy/docker-compose.yml down
 ```
 
-> **Примечание при развёртывании с чистого тома:** если контейнер GeoServer поднимается без сохранённого тома `geoserver_data`, необходимо создать рабочую область `dashki` (Namespace URI `http://dashki.local`), подключить хранилища GeoPackage из папки `data/`, применить стили из `styles/` и убедиться, что в **Security → Data** для правила `*.*.r` активна опция **Grant access to any role** (анонимный доступ на чтение для WFS/WMS).
+> **Примечание при развёртывании с чистого тома:** если контейнер GeoServer поднимается без сохранённого тома `geoserver_data`, необходимо создать рабочую область `dashki` (Namespace URI `http://dashki.local`), подключить хранилища GeoPackage из директории `/data/raw` внутри контейнера, применить стили из папки `styles/` и убедиться, что в **Security → Data** для правила `*.*.r` активна опция **Grant access to any role** (анонимный доступ на чтение для WMS/WFS).
 
 ## Основные OGC-эндпоинты и примеры запросов
 
