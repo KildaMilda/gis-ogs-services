@@ -1,4 +1,4 @@
-# Результаты проверки сервисов и стилизации (этап П2)
+# Результаты проверки сервисов и веб-клиента (этапы П2–П3)
 
 ## 1. Проверка метаданных WMS (`GetCapabilities`)
 ![WMS GetCapabilities](01_wms_getcapabilities.png)
@@ -14,6 +14,11 @@
 ![Стилизованные слои в GeoServer](03_sld_styled_layers.png)
 
 Результат пользовательской стилизации SLD (WMS `GetMap`): совместное отображение слоёв `buildings`, `roads` и `bus_stops` с классификацией застройки, выделением магистральных улиц и масштабными подписями остановок.
+
+## 4. Интерактивный веб-клиент (Leaflet + WMS/WFS)
+![Веб-клиент Leaflet](04_web_client_leaflet.png)
+
+Веб-клиент для мкр. Дашково-Песочня на базе Leaflet: подложка OpenStreetMap, слои `buildings` и `roads` (WMS с пользовательскими SLD-стилями и запросом атрибутов `GetFeatureInfo`), векторный слой остановок `bus_stops` (WFS GeoJSON — 81 объект с интерактивными карточками), панель переключения слоёв и динамическая легенда (`GetLegendGraphic`).
 
 ---
 *Картографическая основа и исходные данные: © OpenStreetMap contributors, лицензия [ODbL](https://www.openstreetmap.org/copyright).*

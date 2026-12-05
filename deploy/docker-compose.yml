@@ -16,5 +16,16 @@ services:
       - ../data/raw:/data/raw
     restart: unless-stopped
 
+  web:
+    image: nginx:alpine
+    container_name: dashki_web
+    ports:
+      - "8081:80"
+    volumes:
+      - ../web:/usr/share/nginx/html:ro
+    depends_on:
+      - geoserver
+    restart: unless-stopped
+
 volumes:
   geoserver_data:
